@@ -8,7 +8,7 @@ No build tools or package installation are needed. Open `main/index.html` in a m
 
 ## How the main calculator works
 
-Enter the number of semesters, then add each course's grade point and credit units. The app calculates semester GPAs and the cumulative result from the entered course data.
+Enter the number of semesters, then add each course's grade point and credit units. Semester GPA is calculated from that semester's courses. Cumulative CGPA weights every course by its credit units across all completed semesters.
 
 ## Files
 
