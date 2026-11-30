@@ -1,73 +1,64 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CGPA Calculator - Naija Student Vibes! 🎓</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102a27">
+  <meta name="description" content="A clear, private CGPA calculator for tracking semester grades and course credits.">
+  <title>CGPA Calculator — Grade by grade</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body class="bg-gradient-to-br from-green-100 via-white to-green-100 flex items-center justify-center min-h-screen">
-    <div class="container bg-white p-8 rounded-xl shadow-2xl w-full max-w-lg">
-        <h1 class="text-3xl font-extrabold mb-6 text-green-800">Naija CGPA Calculator 🇳🇬</h1>
-        <div id="progress" class="mb-6 relative h-2 bg-gray-200 rounded-full overflow-hidden">
-            <div id="progressBar" class="absolute h-full bg-gradient-to-r from-green-500 to-green-700 transition-all duration-500"></div>
-        </div>
-        <div class="flex justify-between text-sm font-semibold text-gray-600 mb-4">
-            <span>Semester Count</span>
-            <span>Course Count</span>
-            <span>Enter Grades</span>
-            <span>Results! 🎉</span>
-        </div>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="CGPA Calculator home"><span class="brand-mark">g.</span><span>grade<span class="brand-light">by</span>grade</span></a>
+      <div class="topbar-actions">
+        <span id="save-status" class="save-status" aria-live="polite">Saved in this browser</span>
+        <button class="button button-quiet" id="export-button" type="button">Export CSV</button>
+        <button class="button button-quiet" id="backup-button" type="button">Download backup</button>
+        <label class="button button-quiet file-button" for="restore-file">Restore backup</label>
+        <input id="restore-file" type="file" accept="application/json,.json" hidden>
+      </div>
+    </header>
 
-        <!-- Step 1: Number of Semesters -->
-        <div id="step1" class="fade-in">
-            <label for="semesters" class="block text-green-700 mb-2 font-medium relative group">
-                How many semesters? 📚
-                <span class="tooltip hidden absolute bg-gray-800 text-white text-xs p-2 rounded mt-1">Enter 1-12 semesters to start your CGPA journey, abeg!</span>
-            </label>
-            <input type="number" id="semesters" min="1" max="12" class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400" placeholder="e.g., 4">
-            <p class="text-sm text-gray-500 mt-2">Track your academic hustle!</p>
-            <button onclick="showStep2()" class="mt-4 bg-green-500 text-white p-3 rounded-lg hover:bg-green-600 transition duration-300">Oya, Let's Go! ➡️</button>
-            <button onclick="loadData()" class="mt-2 bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 transition duration-300">Load Saved Data 📂</button>
-        </div>
+    <section class="intro">
+      <div>
+        <p class="eyebrow">A calmer way to track your grades</p>
+        <h1>Your work, <span>adding up.</span></h1>
+        <p class="intro-copy">Add courses as you go. Your semester GPAs and overall CGPA update automatically.</p>
+      </div>
+      <div class="scale-control">
+        <label for="grade-scale">Grading scale</label>
+        <select id="grade-scale" aria-describedby="scale-help">
+          <option value="5">5.0 scale</option>
+          <option value="4">4.0 scale</option>
+        </select>
+        <small id="scale-help">Choose the scale used by your institution.</small>
+      </div>
+    </section>
 
-        <!-- Step 2: Semester Details -->
-        <div id="step2" class="hidden fade-in">
-            <h2 id="semesterTitle" class="text-2xl font-semibold mb-4 text-green-700">Semester 1</h2>
-            <label for="courses" class="block text-green-700 mb-2 font-medium relative group">
-                How many courses? 📝
-                <span class="tooltip hidden absolute bg-gray-800 text-white text-xs p-2 rounded mt-1">3-8 courses per semester usually dey okay!</span>
-            </label>
-            <input type="number" id="courses" min="1" max="10" class="w-full p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-400" placeholder="e.g., 5">
-            <p class="text-sm text-gray-500 mt-2">Enter your courses, no wahala!</p>
-            <button onclick="generateCourseInputs()" class="mt-4 bg-green-500 text-white p-3 rounded-lg hover:bg-green-600 transition duration-300">Next, Abeg! ➡️</button>
-        </div>
+    <section class="summary-grid" aria-label="Current academic totals">
+      <article class="summary-card summary-primary">
+        <span class="summary-label">Current CGPA</span>
+        <strong id="cgpa-value" aria-live="polite">—</strong>
+        <span id="cgpa-context" class="summary-note">Add grades to see your result</span>
+      </article>
+      <article class="summary-card"><span class="summary-label">Credits completed</span><strong id="credits-value">0</strong><span class="summary-note">Weighted by course units</span></article>
+      <article class="summary-card"><span class="summary-label">Courses graded</span><strong id="courses-value">0</strong><span class="summary-note">Across all semesters</span></article>
+    </section>
 
-        <!-- Step 3: Course Details -->
-        <div id="step3" class="hidden fade-in">
-            <h2 class="text-2xl font-semibold mb-4 text-green-700">Enter Course Details 📊</h2>
-            <div id="courseInputs"></div>
-            <button onclick="calculateGPA()" class="mt-4 bg-green-500 text-white p-3 rounded-lg hover:bg-green-600 transition duration-300">Calculate My CGPA! 🧮</button>
-            <button onclick="prevSemester()" class="mt-2 bg-gray-500 text-white p-3 rounded-lg hover:bg-gray-600 transition duration-300">Back O! ⬅️</button>
-        </div>
+    <section class="workspace">
+      <div class="section-heading">
+        <div><p class="eyebrow">Your record</p><h2>Semesters</h2></div>
+        <button class="button button-primary" id="add-semester" type="button"><span aria-hidden="true">＋</span> Add semester</button>
+      </div>
+      <div id="semesters" class="semester-list" aria-live="polite"></div>
+      <p class="privacy-note"><span aria-hidden="true">◈</span> Your grades stay in this browser. Use “Download backup” to move your record to another device.</p>
+    </section>
 
-        <!-- Step 4: Results -->
-        <div id="result" class="hidden fade-in">
-            <h2 class="text-2xl font-semibold mb-4 text-green-700">Your Results! 🎉</h2>
-            <p id="motivationalQuote" class="text-sm text-gray-600 italic mb-4"></p>
-            <p id="gpaResult" class="text-lg font-medium"></p>
-            <p id="cgpaResult" class="text-lg font-bold mt-2"></p>
-            <p id="degreeClass" class="text-lg font-medium mt-2"></p>
-            <button onclick="downloadPDF()" class="mt-4 bg-yellow-500 text-white p-3 rounded-lg hover:bg-yellow-600 transition duration-300">Download Result 📥</button>
-            <button onclick="saveData()" class="mt-2 bg-blue-500 text-white p-3 rounded-lg hover:bg-blue-600 transition duration-300">Save Data 💾</button>
-            <button onclick="nextSemester()" class="mt-2 bg-green-500 text-white p-3 rounded-lg hover:bg-green-600 transition duration-300">Next Semester ➡️</button>
-            <button onclick="restart()" class="mt-2 bg-red-500 text-white p-3 rounded-lg hover:bg-red-600 transition duration-300">Start Over 🔄</button>
-        </div>
-    </div>
-    <audio id="celebrationSound" src="https://cdn.pixabay.com/audio/2022/03/10/audio_5b1b51a91f.mp3"></audio>
-    <script src="script.js"></script>
+    <footer><span>Made for students who want a clear picture of their progress.</span><button id="clear-data" class="text-button" type="button">Clear all data</button></footer>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
