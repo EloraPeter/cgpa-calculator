@@ -25,7 +25,7 @@
       <div>
         <p class="eyebrow">A calmer way to track your grades</p>
         <h1>Your work, <span>adding up.</span></h1>
-        <p class="intro-copy">Add courses as you go. Your semester GPAs and overall CGPA update automatically.</p>
+        <p class="intro-copy">Organize your record by academic year and semester. Choose a two- or three-semester year and add years as your program progresses.</p>
       </div>
       <div class="scale-control">
         <label for="grade-scale">Grading scale</label>
@@ -34,6 +34,12 @@
           <option value="4">4.0 scale</option>
         </select>
         <small id="scale-help">Choose the scale used by your institution.</small>
+        <label for="terms-per-year">Semesters per academic year</label>
+        <select id="terms-per-year" aria-describedby="terms-help">
+          <option value="2">2 semesters</option>
+          <option value="3">3 semesters</option>
+        </select>
+        <small id="terms-help">You can add as many academic years as your course requires.</small>
       </div>
     </section>
 
@@ -49,8 +55,8 @@
 
     <section class="workspace">
       <div class="section-heading">
-        <div><p class="eyebrow">Your record</p><h2>Semesters</h2></div>
-        <button class="button button-primary" id="add-semester" type="button"><span aria-hidden="true">＋</span> Add semester</button>
+        <div><p class="eyebrow">Your record</p><h2>Academic years</h2></div>
+        <button class="button button-primary" id="add-year" type="button"><span aria-hidden="true">＋</span> Add academic year</button>
       </div>
       <div id="semesters" class="semester-list" aria-live="polite"></div>
       <p class="privacy-note"><span aria-hidden="true">◈</span> Your grades stay in this browser. Use “Download backup” to move your record to another device.</p>

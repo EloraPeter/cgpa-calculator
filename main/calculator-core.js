@@ -7,6 +7,12 @@ export function getGradePoint(scale, grade) {
     return GRADE_POINTS[Number(scale)]?.[grade] ?? null;
 }
 
+export function getAcademicYearTerm(index, termsPerYear) {
+    const terms = Number(termsPerYear) === 3 ? 3 : 2;
+    const position = Math.max(0, Math.floor(Number(index) || 0));
+    return { year: Math.floor(position / terms) + 1, semester: position % terms + 1 };
+}
+
 export function getSemesterStats(courses, scale) {
     const graded = courses.filter(course => Number(course.credits) > 0 && Number(course.credits) <= 30 && getGradePoint(scale, course.grade) !== null);
     const credits = graded.reduce((sum, course) => sum + Number(course.credits), 0);

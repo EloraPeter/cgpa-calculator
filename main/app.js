@@ -1,4 +1,4 @@
-import { getCumulativeStats, getGradePoint, getSemesterStats, GRADE_POINTS } from './calculator-core.js';
+import { getAcademicYearTerm, getCumulativeStats, getGradePoint, getSemesterStats, GRADE_POINTS } from './calculator-core.js';
 
 const STORAGE_KEY = 'cgpa-calculator-state-v2';
 const LEGACY_KEY = 'naijaCGPA';
@@ -11,7 +11,7 @@ function makeId() {
 }
 
 function blankCourse() { return { id: makeId(), code: '', credits: '', grade: '' }; }
-function blankSemester(number) { return { id: makeId(), number, courses: [blankCourse()] }; }
+function blankSemester(year, number) { return { id: makeId(), year, number, courses: [blankCourse()] }; }
 
 function readInitialState() {
     try {
@@ -19,7 +19,7 @@ function readInitialState() {
         if (saved?.semesters?.length) return normalizeState(saved);
         const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
         if (legacy?.allCourses?.length) {
-            return normalizeState({ scale: 5, semesters: legacy.allCourses.map((term, index) => ({
+            return normalizeState({ scale: 5, termsPerYear: 2, semesters: legacy.allCourses.map((term, index) => ({
                 id: makeId(), number: term.semester || index + 1,
                 courses: (term.courses || []).map(course => ({ id: makeId(), code: course.code || '', credits: course.credits, grade: gradeForPoint(course.grade, 5) }))
             })) });
@@ -27,7 +27,7 @@ function readInitialState() {
     } catch (error) {
         console.warn('Saved CGPA data could not be read:', error);
     }
-    return { scale: 5, semesters: [blankSemester(1)] };
+    return { scale: 5, termsPerYear: 2, semesters: [blankSemester(1, 1)] };
 }
 
 function gradeForPoint(point, scale) {
@@ -36,15 +36,20 @@ function gradeForPoint(point, scale) {
 
 function normalizeState(value) {
     const scale = Number(value.scale) === 4 ? 4 : 5;
-    const semesters = Array.isArray(value.semesters) ? value.semesters.map((semester, index) => ({
-        id: semester.id || makeId(), number: Number(semester.number) || index + 1,
+    const termsPerYear = Number(value.termsPerYear) === 3 ? 3 : 2;
+    const semesters = Array.isArray(value.semesters) ? value.semesters.map((semester, index) => {
+      const legacyPosition = getAcademicYearTerm(index, termsPerYear);
+      return {
+        id: semester.id || makeId(), year: Math.max(1, Number(semester.year) || legacyPosition.year),
+        number: Math.max(1, Number(semester.year) ? Number(semester.number) || 1 : legacyPosition.semester),
         courses: Array.isArray(semester.courses) ? semester.courses.map(course => ({
             id: course.id || makeId(), code: String(course.code || '').slice(0, 24),
             credits: course.credits === '' ? '' : Number(course.credits),
             grade: getGradePoint(scale, course.grade) === null ? '' : course.grade
         })) : [blankCourse()]
-    })) : [];
-    return { scale, semesters: semesters.length ? semesters : [blankSemester(1)] };
+      };
+    }) : [];
+    return { scale, termsPerYear, semesters: semesters.length ? semesters : [blankSemester(1, 1)] };
 }
 
 let state = readInitialState();
@@ -73,7 +78,7 @@ function renderSemester(semester) {
     const gpa = stats.gpa === null ? '—' : stats.gpa.toFixed(2);
     return `<article class="semester-card" data-semester-id="${escapeHtml(semester.id)}">
       <div class="semester-header">
-        <div><p class="eyebrow">Semester ${semester.number}</p><h3>Term ${semester.number}</h3></div>
+        <div><p class="eyebrow">Year ${semester.year} · Semester ${semester.number}</p><h3>Semester ${semester.number}</h3></div>
         <div class="semester-stats"><span>GPA</span><strong>${gpa}</strong><span>${stats.credits} credits</span></div>
         <button class="text-button remove-semester" data-action="remove-semester" type="button" aria-label="Remove semester ${semester.number}">Remove</button>
       </div>
@@ -86,9 +91,11 @@ function renderSemester(semester) {
 function getCurrentStateFromForm() {
     return {
         scale: Number($('#grade-scale').value),
-        semesters: [...semesterHost.querySelectorAll('.semester-card')].map((card, index) => ({
+        termsPerYear: Number($('#terms-per-year').value),
+        semesters: [...semesterHost.querySelectorAll('.semester-card')].map(card => ({
             id: card.dataset.semesterId,
-            number: index + 1,
+            year: Number(card.dataset.year),
+            number: Number(card.dataset.term),
             courses: [...card.querySelectorAll('.course-row')].map(row => ({
                 id: row.dataset.courseId,
                 code: row.querySelector('[data-field="code"]').value.trim(),
@@ -115,7 +122,17 @@ function renderSummary() {
 
 function render() {
     $('#grade-scale').value = String(state.scale);
-    semesterHost.innerHTML = state.semesters.map(renderSemester).join('');
+    $('#terms-per-year').value = String(state.termsPerYear);
+    const years = [...new Set(state.semesters.map(semester => semester.year))].sort((a, b) => a - b);
+    semesterHost.innerHTML = years.map(year => {
+        const terms = state.semesters.filter(semester => semester.year === year).sort((a, b) => a.number - b.number);
+        const canAddTerm = terms.length < state.termsPerYear;
+        return `<section class="year-group" aria-labelledby="year-${year}-title">
+          <div class="year-heading"><div><p class="eyebrow">Academic year</p><h3 id="year-${year}-title">Year ${year}</h3></div><p>${terms.length} of ${state.termsPerYear} semesters</p></div>
+          <div class="year-terms">${terms.map(renderSemester).join('')}</div>
+          ${canAddTerm ? `<button class="add-course add-term" type="button" data-action="add-term" data-year="${year}">＋ Add semester to Year ${year}</button>` : ''}
+        </section>`;
+    }).join('');
     renderSummary();
     persist();
 }
@@ -145,10 +162,10 @@ function downloadFile(name, type, content) {
 
 function exportCsv() {
     state = getCurrentStateFromForm();
-    const rows = [['Semester', 'Course', 'Credits', 'Grade', 'Grade points']];
-    state.semesters.forEach((semester, index) => semester.courses.forEach(course => {
+    const rows = [['Academic year', 'Semester', 'Course', 'Credits', 'Grade', 'Grade points']];
+    state.semesters.forEach(semester => semester.courses.forEach(course => {
         if (course.credits && course.grade) rows.push([
-            `Semester ${index + 1}`, course.code, course.credits, course.grade, getGradePoint(state.scale, course.grade)
+            `Year ${semester.year}`, `Semester ${semester.number}`, course.code, course.credits, course.grade, getGradePoint(state.scale, course.grade)
         ]);
     }));
     downloadFile('cgpa-course-record.csv', 'text/csv;charset=utf-8', rows.map(row => row.map(csvCell).join(',')).join('\r\n'));
@@ -185,17 +202,32 @@ document.addEventListener('click', event => {
     state = getCurrentStateFromForm();
     const semesterCard = button.closest('.semester-card');
     const semester = state.semesters.find(item => item.id === semesterCard?.dataset.semesterId);
-    if (button.dataset.action === 'add-semester') state.semesters.push(blankSemester(state.semesters.length + 1));
+    if (button.dataset.action === 'add-term') {
+        const year = Number(button.dataset.year);
+        const number = Math.max(0, ...state.semesters.filter(item => item.year === year).map(item => item.number)) + 1;
+        if (number <= state.termsPerYear) state.semesters.push(blankSemester(year, number));
+    }
+    if (button.dataset.action === 'add-year') {
+        const year = Math.max(0, ...state.semesters.map(item => item.year)) + 1;
+        state.semesters.push(blankSemester(year, 1));
+    }
     if (button.dataset.action === 'add-course' && semester) semester.courses.push(blankCourse());
     if (button.dataset.action === 'remove-course' && semester) semester.courses = semester.courses.filter(course => course.id !== button.closest('.course-row').dataset.courseId);
     if (button.dataset.action === 'remove-semester' && state.semesters.length > 1) state.semesters = state.semesters.filter(item => item.id !== semester.id);
-    state.semesters.forEach((item, index) => { item.number = index + 1; });
+    const years = [...new Set(state.semesters.map(item => item.year))];
+    years.forEach(year => state.semesters.filter(item => item.year === year).sort((a, b) => a.number - b.number).forEach((item, index) => { item.number = index + 1; }));
     render();
 });
 
-$('#add-semester').addEventListener('click', () => {
+$('#terms-per-year').addEventListener('change', () => {
     state = getCurrentStateFromForm();
-    state.semesters.push(blankSemester(state.semesters.length + 1));
+    state.termsPerYear = Number($('#terms-per-year').value) === 3 ? 3 : 2;
+    render();
+});
+$('#add-year').addEventListener('click', () => {
+    state = getCurrentStateFromForm();
+    const year = Math.max(0, ...state.semesters.map(item => item.year)) + 1;
+    state.semesters.push(blankSemester(year, 1));
     render();
     semesterHost.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
@@ -220,7 +252,7 @@ $('#restore-file').addEventListener('change', async event => {
 });
 $('#clear-data').addEventListener('click', () => {
     if (!window.confirm('Clear all semesters and grades saved in this browser?')) return;
-    state = { scale: 5, semesters: [blankSemester(1)] };
+    state = { scale: 5, termsPerYear: 2, semesters: [blankSemester(1, 1)] };
     render();
     showToast('Your record has been cleared');
 });

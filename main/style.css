@@ -36,7 +36,7 @@ h1, h2, h3, p { margin-top: 0; }
 h1 { margin-bottom: 10px; color: var(--green-dark); font-size: clamp(34px, 6vw, 52px); font-weight: 720; letter-spacing: -.065em; line-height: 1.05; }
 h1 span { color: var(--green); }
 .intro-copy { max-width: 540px; margin-bottom: 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
-.scale-control { display: grid; flex: 0 0 210px; gap: 7px; }
+.scale-control { display: grid; flex: 0 0 230px; gap: 7px; }
 .scale-control label { color: #53645f; font-size: 12px; font-weight: 700; }
 .scale-control select, .course-row input, .course-row select { width: 100%; min-width: 0; height: 43px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); padding: 0 12px; }
 .scale-control small { color: var(--muted); font-size: 11px; }
@@ -52,6 +52,12 @@ h1 span { color: var(--green); }
 .section-heading .eyebrow { margin-bottom: 5px; }
 h2 { margin-bottom: 0; color: var(--green-dark); font-size: 25px; letter-spacing: -.04em; }
 .semester-list { display: grid; gap: 14px; }
+.year-group { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #f8fbf9; padding: 16px; }
+.year-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.year-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+.year-heading h3 { color: var(--green-dark); font-size: 19px; }
+.year-terms { display: grid; gap: 10px; }
+.add-term { margin-top: 12px; }
 .semester-card { overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: #fff; }
 .semester-header { display: flex; align-items: center; gap: 18px; border-bottom: 1px solid #edf1ef; padding: 18px 20px; }
 .semester-header .eyebrow { margin-bottom: 4px; font-size: 10px; }
@@ -117,6 +123,6 @@ footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 4
 @media print {
   body { background: white; }
   .app-shell { width: 100%; }
-  .topbar-actions, .add-course, .remove-course, .remove-semester, #add-semester, footer .text-button { display: none !important; }
+  .topbar-actions, .add-course, .remove-course, .remove-semester, #add-year, .add-term, footer .text-button { display: none !important; }
   .semester-card, .summary-card { break-inside: avoid; box-shadow: none; }
 }
