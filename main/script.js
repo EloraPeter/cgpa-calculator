@@ -85,7 +85,10 @@ function calculateGPA() {
     const gpa = (totalPoints / totalCredits).toFixed(2);
     semesterGPAs.push(parseFloat(gpa));
     allCourses.push({ semester: currentSemester, courses: semesterCourses });
-    const cgpa = (semesterGPAs.reduce((a, b) => a + b, 0) / semesterGPAs.length).toFixed(2);
+    const allCourseCredits = allCourses.flatMap(semester => semester.courses);
+    const cumulativeCredits = allCourseCredits.reduce((sum, course) => sum + course.credits, 0);
+    const cumulativePoints = allCourseCredits.reduce((sum, course) => sum + course.credits * course.grade, 0);
+    const cgpa = (cumulativePoints / cumulativeCredits).toFixed(2);
     const degreeClass = getDegreeClassification(cgpa);
 
     document.getElementById('gpaResult').textContent = `Semester ${currentSemester} GPA: ${gpa} 🌟`;
