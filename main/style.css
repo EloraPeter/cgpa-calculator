@@ -1,11 +1,11 @@
 :root {
   color-scheme: light;
-  --ink: #17312d;
-  --muted: #71817d;
-  --line: #e2e9e6;
-  --green: #0a745a;
-  --green-dark: #102a27;
-  --canvas: #f4f7f5;
+  --ink: #102d5a;
+  --muted: #69778e;
+  --line: #e1e7f0;
+  --green: #24a846;
+  --green-dark: #082b63;
+  --canvas: #f5f8fd;
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -15,10 +15,11 @@
 body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
 button, input, select { font: inherit; }
 button, select, input { -webkit-tap-highlight-color: transparent; }
-button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #8ed9bb; outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid #f4ba16; outline-offset: 2px; }
 .app-shell { width: min(1100px, calc(100% - 40px)); margin: 0 auto; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 78px; border-bottom: 1px solid var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--green-dark); font-size: 17px; font-weight: 750; letter-spacing: -.04em; text-decoration: none; }
+.brand-logo { display: block; width: 150px; height: 100px; object-fit: contain; }
 .brand-mark { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; background: var(--green-dark); color: white; font-size: 19px; }
 .brand-light { color: var(--green); font-weight: 450; }
 .topbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
@@ -27,8 +28,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .button:hover { transform: translateY(-1px); }
 .button-quiet { border-color: var(--line); background: #fff; color: #405550; }
 .button-quiet:hover { border-color: #bdcec7; background: #fbfdfc; }
-.button-primary { background: var(--green); color: #fff; box-shadow: 0 6px 14px #0a745a20; }
-.button-primary:hover { background: #075d49; }
+.button-primary { background: var(--green); color: #fff; box-shadow: 0 6px 14px #24a84624; }
+.button-primary:hover { background: #17853a; }
 .file-button { cursor: pointer; }
 .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; padding: 46px 0 26px; }
 .eyebrow { margin: 0 0 8px; color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
@@ -42,8 +43,8 @@ h1 span { color: var(--green); }
 .scale-control small { color: var(--muted); font-size: 11px; }
 .summary-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px; }
 .summary-card { display: flex; min-height: 134px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; border: 1px solid var(--line); border-radius: 16px; background: white; padding: 20px 22px; }
-.summary-primary { border-color: #c7e5d9; background: linear-gradient(135deg, #eaf7f1, #fff 82%); }
-.summary-label { color: #61726d; font-size: 12px; font-weight: 650; }
+.summary-primary { border-color: #c8e9d2; background: linear-gradient(135deg, #eff9f1, #fff 82%); }
+.summary-label { color: #5f7185; font-size: 12px; font-weight: 650; }
 .summary-card strong { color: var(--green-dark); font-size: 32px; font-weight: 720; letter-spacing: -.05em; line-height: 1; }
 .summary-primary strong { color: var(--green); font-size: 40px; }
 .summary-note { color: #8a9994; font-size: 11px; }
@@ -52,7 +53,7 @@ h1 span { color: var(--green); }
 .section-heading .eyebrow { margin-bottom: 5px; }
 h2 { margin-bottom: 0; color: var(--green-dark); font-size: 25px; letter-spacing: -.04em; }
 .semester-list { display: grid; gap: 14px; }
-.year-group { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #f8fbf9; padding: 16px; }
+.year-group { overflow: hidden; border: 1px solid var(--line); border-radius: 16px; background: #f8faff; padding: 16px; }
 .year-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .year-heading p { margin: 0; color: var(--muted); font-size: 12px; }
 .year-heading h3 { color: var(--green-dark); font-size: 19px; }
@@ -88,6 +89,7 @@ footer { display: flex; justify-content: space-between; gap: 14px; margin-top: 4
 
 @media (max-width: 760px) {
   .app-shell { width: min(100% - 28px, 620px); }
+  .brand-logo { width: 126px; height: 84px; }
   .topbar { min-height: 66px; align-items: flex-start; flex-direction: column; justify-content: center; gap: 12px; padding: 14px 0; }
   .topbar-actions { justify-content: flex-start; width: 100%; }
   .topbar-actions .button { min-height: 36px; padding: 0 10px; font-size: 11px; }

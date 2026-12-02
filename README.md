@@ -1,5 +1,7 @@
 # CGPA Calculator
 
+The active `/main/` calculator uses the GradebyGrade identity. Its standalone logo, supplied logo package, and browser icon are in [`main/brand`](main/brand/). The interface follows the brand's navy, green, and gold palette.
+
 A small browser app for calculating a cumulative grade point average from semester course results.
 
 ## Run locally
