@@ -12,6 +12,7 @@ function makeId() {
 
 function blankCourse() { return { id: makeId(), code: '', credits: '', grade: '' }; }
 function blankSemester(year, number) { return { id: makeId(), year, number, courses: [blankCourse()] }; }
+function termLabel(count = state.termsPerYear) { return count === 2 || count === 3 ? 'semester' : 'term'; }
 
 function readInitialState() {
     try {
@@ -36,7 +37,7 @@ function gradeForPoint(point, scale) {
 
 function normalizeState(value) {
     const scale = Number(value.scale) === 4 ? 4 : 5;
-    const termsPerYear = Number(value.termsPerYear) === 3 ? 3 : 2;
+    const termsPerYear = Math.min(4, Math.max(1, Number(value.termsPerYear) || 2));
     const semesters = Array.isArray(value.semesters) ? value.semesters.map((semester, index) => {
       const legacyPosition = getAcademicYearTerm(index, termsPerYear);
       return {
@@ -78,7 +79,7 @@ function renderSemester(semester) {
     const gpa = stats.gpa === null ? '—' : stats.gpa.toFixed(2);
     return `<article class="semester-card" data-semester-id="${escapeHtml(semester.id)}">
       <div class="semester-header">
-        <div><p class="eyebrow">Year ${semester.year} · Semester ${semester.number}</p><h3>Semester ${semester.number}</h3></div>
+        <div><p class="eyebrow">Year ${semester.year} · ${termLabel()} ${semester.number}</p><h3>${termLabel().replace(/^./, letter => letter.toUpperCase())} ${semester.number}</h3></div>
         <div class="semester-stats"><span>GPA</span><strong>${gpa}</strong><span>${stats.credits} credits</span></div>
         <button class="text-button remove-semester" data-action="remove-semester" type="button" aria-label="Remove semester ${semester.number}">Remove</button>
       </div>
@@ -127,10 +128,11 @@ function render() {
     semesterHost.innerHTML = years.map(year => {
         const terms = state.semesters.filter(semester => semester.year === year).sort((a, b) => a.number - b.number);
         const canAddTerm = terms.length < state.termsPerYear;
+        const label = termLabel();
         return `<section class="year-group" aria-labelledby="year-${year}-title">
-          <div class="year-heading"><div><p class="eyebrow">Academic year</p><h3 id="year-${year}-title">Year ${year}</h3></div><p>${terms.length} of ${state.termsPerYear} semesters</p></div>
+          <div class="year-heading"><div><p class="eyebrow">Academic year</p><h3 id="year-${year}-title">Year ${year}</h3></div><p>${terms.length} ${label}${terms.length === 1 ? '' : 's'} recorded</p></div>
           <div class="year-terms">${terms.map(renderSemester).join('')}</div>
-          ${canAddTerm ? `<button class="add-course add-term" type="button" data-action="add-term" data-year="${year}">＋ Add semester to Year ${year}</button>` : ''}
+          ${canAddTerm ? `<button class="add-course add-term" type="button" data-action="add-term" data-year="${year}">＋ Add ${label} to Year ${year}</button>` : ''}
         </section>`;
     }).join('');
     renderSummary();
@@ -221,7 +223,7 @@ document.addEventListener('click', event => {
 
 $('#terms-per-year').addEventListener('change', () => {
     state = getCurrentStateFromForm();
-    state.termsPerYear = Number($('#terms-per-year').value) === 3 ? 3 : 2;
+    state.termsPerYear = Math.min(4, Math.max(1, Number($('#terms-per-year').value) || 2));
     render();
 });
 $('#add-year').addEventListener('click', () => {

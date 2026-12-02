@@ -27,7 +27,7 @@
       <div>
         <p class="eyebrow">A calmer way to track your grades</p>
         <h1>Your work, <span>adding up.</span></h1>
-        <p class="intro-copy">Organize your record by academic year and semester. Choose a two- or three-semester year and add years as your program progresses.</p>
+        <p class="intro-copy">Organize your record by academic year and term. Choose the study terms your school uses, then add years as your program progresses.</p>
       </div>
       <div class="scale-control">
         <label for="grade-scale">Grading scale</label>
@@ -36,12 +36,14 @@
           <option value="4">4.0 scale</option>
         </select>
         <small id="scale-help">Choose the scale used by your institution.</small>
-        <label for="terms-per-year">Semesters per academic year</label>
+        <label for="terms-per-year">Terms per academic year</label>
         <select id="terms-per-year" aria-describedby="terms-help">
+          <option value="1">1 term</option>
           <option value="2">2 semesters</option>
           <option value="3">3 semesters</option>
+          <option value="4">4 terms</option>
         </select>
-        <small id="terms-help">You can add as many academic years as your course requires.</small>
+        <small id="terms-help">Choose 1–4 terms per year. Add as many academic years as your course requires.</small>
       </div>
     </section>
 

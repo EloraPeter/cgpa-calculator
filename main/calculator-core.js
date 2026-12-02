@@ -8,7 +8,7 @@ export function getGradePoint(scale, grade) {
 }
 
 export function getAcademicYearTerm(index, termsPerYear) {
-    const terms = Number(termsPerYear) === 3 ? 3 : 2;
+    const terms = Math.min(4, Math.max(1, Number(termsPerYear) || 2));
     const position = Math.max(0, Math.floor(Number(index) || 0));
     return { year: Math.floor(position / terms) + 1, semester: position % terms + 1 };
 }
