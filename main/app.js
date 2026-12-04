@@ -77,7 +77,7 @@ function renderCourse(course) {
 function renderSemester(semester) {
     const stats = getSemesterStats(semester.courses, state.scale);
     const gpa = stats.gpa === null ? '—' : stats.gpa.toFixed(2);
-    return `<article class="semester-card" data-semester-id="${escapeHtml(semester.id)}">
+    return `<article class="semester-card" data-semester-id="${escapeHtml(semester.id)}" data-year="${escapeHtml(semester.year)}" data-term="${escapeHtml(semester.number)}">
       <div class="semester-header">
         <div><p class="eyebrow">Year ${semester.year} · ${termLabel()} ${semester.number}</p><h3>${termLabel().replace(/^./, letter => letter.toUpperCase())} ${semester.number}</h3></div>
         <div class="semester-stats"><span>GPA</span><strong>${gpa}</strong><span>${stats.credits} credits</span></div>
